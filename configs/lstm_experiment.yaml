@@ -1,0 +1,56 @@
+name: lstm_synthetic
+seed: 42
+output_dir: outputs
+
+data:
+  format: synthetic
+  synthetic_samples: 8760
+  synthetic_features: 3
+  target_col: feature_0
+
+transforms:
+  normalize: standard
+  detrend: false
+  difference: false
+  input_len: 48
+  target_len: 1
+  stride: 1
+
+split:
+  train_frac: 0.70
+  val_frac: 0.15
+
+models:
+  - type: MovingAverage
+    name: MovingAverage_7
+    params:
+      window: 7
+
+  - type: MovingAverage
+    name: MovingAverage_24
+    params:
+      window: 24
+
+  - type: LinearRegression
+    name: LinearRegression
+    params: {}
+
+  - type: LSTM
+    name: LSTM_64
+    params:
+      hidden_size: 64
+      n_layers: 2
+      dropout: 0.2
+      horizon: 1
+      lr: 0.001
+      batch_size: 64
+      max_epochs: 50
+      patience: 10
+
+metrics:
+  - mae
+  - rmse
+  - mape
+
+save_predictions: true
+plot: true

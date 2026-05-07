@@ -1,0 +1,50 @@
+name: walk_forward_cv
+seed: 7
+output_dir: outputs
+
+data:
+  format: synthetic
+  synthetic_samples: 5000
+  synthetic_features: 2
+  target_col: feature_0
+
+transforms:
+  normalize: standard
+  detrend: false
+  difference: false
+  input_len: 24
+  target_len: 1
+  stride: 2
+
+split:
+  train_frac: 0.60
+  val_frac: 0.20
+
+models:
+  - type: MovingAverage
+    name: MA_12
+    params:
+      window: 12
+
+  - type: LinearRegression
+    name: LR
+
+  - type: LSTM
+    name: LSTM_small
+    params:
+      hidden_size: 32
+      n_layers: 1
+      dropout: 0.1
+      horizon: 1
+      lr: 0.001
+      batch_size: 128
+      max_epochs: 30
+      patience: 5
+
+metrics:
+  - mae
+  - rmse
+  - r2
+
+save_predictions: true
+plot: true

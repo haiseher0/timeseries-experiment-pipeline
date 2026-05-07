@@ -1,0 +1,47 @@
+name: baselines_csv
+seed: 0
+output_dir: outputs
+
+data:
+  format: csv
+  path: data/timeseries.csv
+  datetime_col: timestamp
+  target_col: value
+  feature_cols:
+    - value
+  freq: 1H
+
+transforms:
+  normalize: minmax
+  detrend: true
+  difference: false
+  input_len: 24
+  target_len: 1
+  stride: 1
+
+split:
+  train_frac: 0.70
+  val_frac: 0.15
+
+models:
+  - type: MovingAverage
+    name: MA_7
+    params:
+      window: 7
+
+  - type: LinearRegression
+    name: LR
+
+  - type: ARIMA
+    name: ARIMA_2_1_2
+    params:
+      order: [2, 1, 2]
+
+metrics:
+  - mae
+  - rmse
+  - mape
+  - smape
+
+save_predictions: true
+plot: true

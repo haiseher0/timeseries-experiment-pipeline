@@ -1,0 +1,51 @@
+version: "3.9"
+
+services:
+  # -----------------------------------------------------------------------
+  # Main experiment runner
+  # -----------------------------------------------------------------------
+  experiments:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: timeseries-experiment-pipeline:latest
+    container_name: ts_experiments
+    volumes:
+      # Mount local data directory into the container
+      - ./data:/app/data:ro
+      # Mount outputs directory so results persist on the host
+      - ./outputs:/app/outputs
+      # Mount configs so you can edit experiments without rebuilding
+      - ./configs:/app/configs:ro
+    environment:
+      PYTHONPATH: /app
+      EXPERIMENT_CONFIG: configs/lstm_experiment.yaml
+    command: >
+      python -c "
+      from src.experiments.config import ExperimentConfig;
+      from src.experiments.runner import ExperimentRunner;
+      import os;
+      cfg_path = os.environ.get('EXPERIMENT_CONFIG', 'configs/lstm_experiment.yaml');
+      cfg = ExperimentConfig.from_yaml(cfg_path);
+      runner = ExperimentRunner(cfg);
+      summary = runner.run();
+      summary.print_table();
+      "
+
+  # -----------------------------------------------------------------------
+  # Test runner (run with: docker compose run --rm tests)
+  # -----------------------------------------------------------------------
+  tests:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: timeseries-experiment-pipeline:latest
+    container_name: ts_tests
+    volumes:
+      - ./outputs:/app/outputs
+    environment:
+      PYTHONPATH: /app
+    command: >
+      python -m pytest tests/ -v --tb=short --cov=src --cov-report=term-missing
+    profiles:
+      - testing
